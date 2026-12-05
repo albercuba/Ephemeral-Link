@@ -33,6 +33,7 @@ type Config struct {
 	TrustedProxies      []string
 	CustomDomains       []string
 	DefaultWorkspaceID  string
+	PQCTLSMode          string
 }
 
 func Load() (Config, error) {
@@ -59,6 +60,7 @@ func Load() (Config, error) {
 		TrustedProxies:     split(env("TRUSTED_PROXIES", "")),
 		CustomDomains:      split(env("CUSTOM_DOMAINS", "")),
 		DefaultWorkspaceID: env("DEFAULT_WORKSPACE_ID", "default"),
+		PQCTLSMode:         strings.ToLower(env("PQC_TLS_MODE", "preferred")),
 	}
 	key, err := loadMasterKey(env("ENCRYPTION_MASTER_KEY", ""))
 	if err != nil {
@@ -67,6 +69,9 @@ func Load() (Config, error) {
 	cfg.EncryptionMasterKey = key
 	if cfg.DefaultTTL <= 0 || cfg.MaxTTL <= 0 || cfg.DefaultTTL > cfg.MaxTTL {
 		return cfg, errors.New("invalid TTL configuration")
+	}
+	if cfg.PQCTLSMode != "preferred" && cfg.PQCTLSMode != "required" {
+		return cfg, errors.New("PQC_TLS_MODE must be preferred or required")
 	}
 	return cfg, nil
 }

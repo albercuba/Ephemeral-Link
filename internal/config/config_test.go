@@ -46,6 +46,29 @@ func TestLoadRejectsInvalidTTLConfiguration(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsInvalidPQCTLSMode(t *testing.T) {
+	key := base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))
+	t.Setenv("ENCRYPTION_MASTER_KEY", key)
+	t.Setenv("PQC_TLS_MODE", "disabled")
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), "PQC_TLS_MODE") {
+		t.Fatalf("Load() error = %v, want invalid PQC TLS mode error", err)
+	}
+}
+
+func TestLoadParsesPreferredPQCTLSMode(t *testing.T) {
+	key := base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))
+	t.Setenv("ENCRYPTION_MASTER_KEY", key)
+	t.Setenv("PQC_TLS_MODE", "required")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.PQCTLSMode != "required" {
+		t.Fatalf("PQCTLSMode = %q, want required", cfg.PQCTLSMode)
+	}
+}
+
 func TestLoadParsesTrustedProxies(t *testing.T) {
 	key := base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))
 	t.Setenv("ENCRYPTION_MASTER_KEY", key)

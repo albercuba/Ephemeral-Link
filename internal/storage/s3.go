@@ -10,6 +10,8 @@ import (
 
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
+
+	securetransport "ephemeral-link/internal/transport"
 )
 
 type S3 struct {
@@ -18,13 +20,13 @@ type S3 struct {
 	prefix string
 }
 
-func NewS3(endpoint, accessKey, secretKey, token, bucket, prefix string, secure bool) (*S3, error) {
+func NewS3(endpoint, accessKey, secretKey, token, bucket, prefix string, secure bool, tlsMode string) (*S3, error) {
 	endpoint = strings.TrimSpace(endpoint)
 	bucket = strings.Trim(strings.TrimSpace(bucket), "/")
 	if endpoint == "" || accessKey == "" || secretKey == "" || bucket == "" {
 		return nil, fmt.Errorf("S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY, and S3_BUCKET are required")
 	}
-	client, err := minio.New(endpoint, &minio.Options{Creds: credentials.NewStaticV4(accessKey, secretKey, token), Secure: secure})
+	client, err := minio.New(endpoint, &minio.Options{Creds: credentials.NewStaticV4(accessKey, secretKey, token), Secure: secure, Transport: securetransport.HTTPTransport(tlsMode)})
 	if err != nil {
 		return nil, err
 	}

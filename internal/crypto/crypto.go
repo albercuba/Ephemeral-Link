@@ -14,7 +14,9 @@ import (
 	"golang.org/x/crypto/argon2"
 )
 
-const TokenBytes = 24
+// TokenBytes provides 256 bits of classical entropy, or approximately 128 bits
+// against an ideal Grover-style search.
+const TokenBytes = 32
 const DefaultChunkSize = 64 * 1024
 
 var ChunkedMagic = []byte("ELCHUNK1")

@@ -14,7 +14,7 @@ func TestTokenGeneration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a == b || len(a) < 20 {
+	if a == b || len(a) < 40 {
 		t.Fatalf("tokens not random/long enough")
 	}
 }

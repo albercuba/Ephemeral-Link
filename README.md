@@ -150,6 +150,7 @@ go test ./...
 | `S3_SESSION_TOKEN` | Optional S3 session token. |
 | `S3_BUCKET` / `S3_PREFIX` | S3 bucket and object prefix used for encrypted payloads. |
 | `S3_SECURE` | Use TLS for S3 connections; default `true`. |
+| `PQC_TLS_MODE` | Outbound TLS mode: `preferred` (hybrid ML-KEM first with classical fallback) or `required` (hybrid ML-KEM only); default `preferred`. |
 | `MAX_TEXT_SECRET_SIZE` | Maximum text secret size in bytes. |
 | `MAX_FILE_SIZE` | Maximum file upload size in bytes. |
 | `DEFAULT_TTL_SECONDS` | Default expiry for new items. |
@@ -209,10 +210,12 @@ Use the [production deployment checklist](docs/production-deployment-checklist.m
 Minimum production requirements:
 
 - Put the app behind Caddy, Nginx, or another HTTPS reverse proxy.
+- Configure the proxy to prefer hybrid `X25519MLKEM768` key exchange and document any classical fallback.
 - Set `APP_BASE_URL` to the public HTTPS URL.
 - Set `SECURE_COOKIES=true` when serving over HTTPS.
 - Set `TRUSTED_PROXIES` to your reverse proxy IP/CIDR if rate limits and audit IPs should use forwarded client addresses.
 - Generate a strong master key and keep it secret. Losing it makes stored encrypted payloads unrecoverable.
+- Set `PQC_TLS_MODE=required` only after all outbound S3, Microsoft, and LDAPS endpoints are verified to support hybrid TLS; otherwise use `preferred`.
 - Complete the first-run `/setup` flow with a strong administrator password before exposing the app broadly.
 - Do not log generated links, passphrases, or payloads.
 - Persist Redis/Valkey data if you want TTL metadata to survive restarts.

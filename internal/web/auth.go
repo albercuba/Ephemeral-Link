@@ -5,7 +5,6 @@ import (
 	"crypto"
 	"crypto/rsa"
 	"crypto/sha256"
-	"crypto/tls"
 	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
@@ -25,6 +24,7 @@ import (
 
 	sec "ephemeral-link/internal/crypto"
 	"ephemeral-link/internal/redisstore"
+	securetransport "ephemeral-link/internal/transport"
 )
 
 type userContextKey struct{}
@@ -376,7 +376,7 @@ func (a *App) authenticateAD(username, password string) (redisstore.User, error)
 	if err != nil {
 		return redisstore.User{}, err
 	}
-	options := []ldap.DialOpt{ldap.DialWithTLSConfig(&tls.Config{MinVersion: tls.VersionTLS12})}
+	options := []ldap.DialOpt{ldap.DialWithTLSConfig(securetransport.TLSConfig(a.cfg.PQCTLSMode))}
 	conn, err := ldap.DialURL(endpoint, options...)
 	if err != nil {
 		return redisstore.User{}, fmt.Errorf("directory unavailable")

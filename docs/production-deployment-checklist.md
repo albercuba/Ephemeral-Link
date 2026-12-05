@@ -18,6 +18,8 @@ Use this checklist before exposing Ephemeral Link to users. It is intentionally 
   APP_BASE_URL=https://links.example.com
   ```
 
+- [ ] Configure the reverse proxy to prefer hybrid `X25519MLKEM768` key exchange where supported.
+- [ ] Set `PQC_TLS_MODE=preferred` by default, or `required` only after testing every outbound S3, Microsoft, and LDAPS endpoint.
 - [ ] Enable secure cookies for HTTPS deployments:
 
   ```env
@@ -56,6 +58,7 @@ Use this checklist before exposing Ephemeral Link to users. It is intentionally 
 ## 3. Configure reverse proxy and TLS
 
 - [ ] Terminate HTTPS at Caddy, Nginx, Traefik, a cloud load balancer, or equivalent.
+- [ ] Verify the proxy's negotiated TLS group and record whether clients received hybrid or classical key exchange.
 - [ ] Forward requests to the app service on the private network.
 - [ ] Forward the original client IP with `X-Forwarded-For` so rate limiting works correctly.
 - [ ] Set reverse proxy upload/body limits at or slightly above `MAX_FILE_SIZE` plus overhead.
@@ -134,6 +137,7 @@ If Microsoft login is enabled:
 - [ ] Grant API permissions and admin consent as needed.
 - [ ] Configure group role mappings if access should be restricted.
 - [ ] Test sign-in with a user and an administrator.
+- [ ] Record that Entra JWT validation currently uses RSA `RS256`; monitor Microsoft support for PQ or hybrid signing and do not broaden the accepted algorithm list without a reviewed migration.
 
 ### Local Active Directory
 

@@ -32,6 +32,7 @@ import (
 	"ephemeral-link/internal/ratelimit"
 	"ephemeral-link/internal/redisstore"
 	"ephemeral-link/internal/storage"
+	securetransport "ephemeral-link/internal/transport"
 )
 
 type App struct {
@@ -131,6 +132,7 @@ func New(cfg config.Config, store *redisstore.Store, files storage.Backend, bund
 	if err != nil {
 		return nil, err
 	}
+	externalHTTPClient = securetransport.HTTPClient(15*time.Second, cfg.PQCTLSMode)
 	return &App{cfg: cfg, store: store, files: files, i18n: bundle, log: log, templates: t, trustedProxies: trustedProxies}, nil
 }
 

@@ -28,7 +28,7 @@ func main() {
 		log.Error("local storage init failed", "error", err)
 		os.Exit(1)
 	}
-	s3, err := storage.NewS3(cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3SessionToken, cfg.S3Bucket, cfg.S3Prefix, cfg.S3Secure)
+	s3, err := storage.NewS3(cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3SessionToken, cfg.S3Bucket, cfg.S3Prefix, cfg.S3Secure, cfg.PQCTLSMode)
 	if err != nil {
 		log.Error("S3 storage init failed", "error", err)
 		os.Exit(1)

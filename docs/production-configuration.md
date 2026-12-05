@@ -87,6 +87,7 @@ Important:
 | `S3_SESSION_TOKEN` | Optional temporary credentials token. |
 | `S3_BUCKET` / `S3_PREFIX` | Bucket and object prefix for encrypted payloads. |
 | `S3_SECURE` | Use TLS for S3 connections; keep `true` in production. |
+| `PQC_TLS_MODE` | Outbound TLS policy. `preferred` (default) offers X25519MLKEM768 first and retains classical fallback; `required` permits only X25519MLKEM768. Test every S3, Microsoft, and LDAPS endpoint before using `required`. |
 | `DEFAULT_WORKSPACE_ID` | Workspace assigned to legacy records and records without an explicit workspace. |
 | `MAX_TEXT_SECRET_SIZE` | Keep small for secrets; default is `65536` bytes. |
 | `MAX_FILE_SIZE` | Default is `10485760` bytes (10 MiB). Increase only after sizing memory, disk, reverse proxy limits, and upload timeouts. |
@@ -109,6 +110,9 @@ Run Ephemeral Link behind a TLS reverse proxy such as Caddy, Nginx, Traefik, or 
 Recommended proxy behavior:
 
 - Terminate HTTPS at the proxy.
+- Prefer hybrid `X25519MLKEM768` key exchange where the proxy and clients support it.
+- Keep classical fallback explicit and monitored; do not claim PQ protection for clients that negotiate classical-only TLS.
+- Use certificates and signature algorithms supported by the proxy's current PQ/hybrid deployment profile; the application does not terminate or manage certificates.
 - Forward traffic to the app on the private Docker/network port.
 - Set `X-Forwarded-For` so rate limiting sees the original client IP.
 - Add only the reverse proxy's private IP/CIDR to `TRUSTED_PROXIES`; never trust arbitrary client-supplied forwarding headers.
@@ -232,6 +236,8 @@ Production guidance:
 
 The app uses client credentials against:
 
+Outbound HTTPS clients use TLS 1.3 and prefer the standardized `X25519MLKEM768` hybrid key exchange. `PQC_TLS_MODE=required` can enforce hybrid negotiation, but Microsoft endpoints and organizational proxies must be tested first.
+
 ```text
 https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token
 ```
@@ -249,6 +255,12 @@ POST https://graph.microsoft.com/v1.0/users/<sender>/sendMail
 ```
 
 Never log SMTP passwords, Graph client secrets, access tokens, email bodies, generated links, or recipient-sensitive data. If a link has a passphrase, share the passphrase through a separate channel from the emailed link.
+
+## Post-quantum identity migration
+
+Microsoft Entra JWT validation currently accepts only RSA `RS256` signing keys. This is intentionally strict and must not be weakened to accept arbitrary algorithms. RSA signatures are not post-quantum secure; migration to a PQ or provider-supported hybrid signing algorithm depends on Microsoft Entra exposing compatible JWKS keys and token algorithms. Until then, protect the token exchange with hybrid TLS, keep access tokens short-lived, and review provider support before changing the allowlist.
+
+The application stores no private signing keys and cannot independently convert Entra signatures to a post-quantum scheme.
 
 ## Microsoft Entra ID sign-in
 

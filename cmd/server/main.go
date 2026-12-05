@@ -33,7 +33,7 @@ func main() {
 	defer store.Close()
 	var files storage.Backend
 	if cfg.StorageBackend == "s3" {
-		files, err = storage.NewS3(cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3SessionToken, cfg.S3Bucket, cfg.S3Prefix, cfg.S3Secure)
+		files, err = storage.NewS3(cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3SessionToken, cfg.S3Bucket, cfg.S3Prefix, cfg.S3Secure, cfg.PQCTLSMode)
 	} else if cfg.StorageBackend == "local" {
 		files, err = storage.NewLocal(cfg.StoragePath)
 	} else {

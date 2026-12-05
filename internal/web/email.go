@@ -19,9 +19,10 @@ import (
 	"time"
 
 	"ephemeral-link/internal/redisstore"
+	securetransport "ephemeral-link/internal/transport"
 )
 
-var externalHTTPClient = &http.Client{Timeout: 15 * time.Second}
+var externalHTTPClient = securetransport.HTTPClient(15*time.Second, securetransport.ModePreferred)
 
 func (a *App) sendUploadRequestEmail(ctx context.Context, lang, to, link, requesterName, message string) error {
 	lang = a.i18n.Normalize(lang)
