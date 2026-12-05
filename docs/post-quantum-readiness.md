@@ -20,7 +20,17 @@ PQC_TLS_MODE=required
 
 In `required` mode, outbound S3, Microsoft, and LDAPS connections fail unless the peer negotiates `X25519MLKEM768`. This is intentionally a deliberate availability/security tradeoff.
 
-## 2. Configure the public reverse proxy
+## 2. Run the built-in local handshake test
+
+The repository includes a real TLS 1.3 client/server handshake test for the strict policy. Run it with:
+
+```sh
+go test ./internal/transport -run TestRequiredTLSNegotiatesHybridLocally -v
+```
+
+A passing test proves that the deployed Go toolchain can negotiate `X25519MLKEM768` locally. It does not prove that a separate reverse proxy, cloud endpoint, or directory server supports the group.
+
+## 3. Configure the public reverse proxy
 
 The Go application listens on plain HTTP inside the private application network. The public reverse proxy is responsible for HTTPS, certificates, and client-facing key exchange.
 
@@ -35,7 +45,7 @@ Configure the proxy to:
 
 The exact configuration is proxy-version dependent. Do not copy a curve name into a proxy that does not document support for it; upgrade the proxy or TLS provider first.
 
-## 3. Verify the public endpoint
+## 4. Verify the public endpoint
 
 Run this from a client with an OpenSSL build that supports the hybrid group:
 
@@ -51,7 +61,7 @@ Inspect the output for the negotiated TLS group. A classical-only result such as
 
 Repeat the test from each supported client/network path. A proxy may negotiate different groups based on client capabilities.
 
-## 4. Verify outbound dependencies
+## 5. Verify outbound dependencies
 
 Before setting `PQC_TLS_MODE=required`, test each endpoint from the application network:
 
@@ -71,7 +81,7 @@ A safe rollout is:
 5. Exercise S3 storage, Microsoft login/mail, and LDAPS login as applicable.
 6. Promote the setting only after the staging smoke tests pass.
 
-## 5. Microsoft Entra signing limitation
+## 6. Microsoft Entra signing limitation
 
 Ephemeral Link currently accepts only Microsoft Entra JWTs signed with RSA `RS256` and RSA JWKS keys. This is intentionally strict and must not be changed to accept arbitrary algorithms.
 
@@ -84,7 +94,7 @@ Until provider support is available:
 - Keep issuer, audience, nonce, expiry, and algorithm checks enabled.
 - Monitor Microsoft Entra release and security documentation for a supported migration path.
 
-## 6. Operational record
+## 7. Operational record
 
 For each production environment, record:
 
