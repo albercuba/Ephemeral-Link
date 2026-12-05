@@ -1,6 +1,6 @@
 # Production deployment checklist
 
-Use this checklist before exposing Ephemeral Link to users. It is intentionally operational and should be completed alongside the broader [production configuration guide](production-configuration.md).
+Use this checklist before exposing Ephemeral Link to users. It is intentionally operational and should be completed alongside the broader [production configuration guide](production-configuration.md) and [post-quantum readiness runbook](post-quantum-readiness.md).
 
 ## 1. Prepare secrets and environment
 
@@ -58,7 +58,7 @@ Use this checklist before exposing Ephemeral Link to users. It is intentionally 
 ## 3. Configure reverse proxy and TLS
 
 - [ ] Terminate HTTPS at Caddy, Nginx, Traefik, a cloud load balancer, or equivalent.
-- [ ] Verify the proxy's negotiated TLS group and record whether clients received hybrid or classical key exchange.
+- [ ] Verify the proxy's negotiated TLS group and record whether clients received hybrid or classical key exchange; use the commands in [post-quantum readiness](post-quantum-readiness.md).
 - [ ] Forward requests to the app service on the private network.
 - [ ] Forward the original client IP with `X-Forwarded-For` so rate limiting works correctly.
 - [ ] Set reverse proxy upload/body limits at or slightly above `MAX_FILE_SIZE` plus overhead.

@@ -205,7 +205,7 @@ For full deployment, backup, S3, workspace, and reverse-proxy guidance, see [doc
 
 ## Production deployment notes
 
-Use the [production deployment checklist](docs/production-deployment-checklist.md) before exposing Ephemeral Link to users. See the [production configuration guide](docs/production-configuration.md) for details on Docker volumes, Redis/Valkey persistence, reverse proxy/TLS settings, file storage, email delivery, Microsoft Entra ID sign-in, backups, and operational security.
+Use the [production deployment checklist](docs/production-deployment-checklist.md) before exposing Ephemeral Link to users. See the [production configuration guide](docs/production-configuration.md) for details on Docker volumes, Redis/Valkey persistence, reverse proxy/TLS settings, file storage, email delivery, Microsoft Entra ID sign-in, backups, and operational security. The [post-quantum readiness runbook](docs/post-quantum-readiness.md) covers hybrid TLS verification and the remaining Entra signing-provider dependency.
 
 Minimum production requirements:
 
